@@ -1,5 +1,27 @@
 # 更新日志
 
+## v0.69.0 — 2026-11-29（移除：移动端语音输入）
+
+### 变更
+
+- **彻底移除移动端语音输入**：删除系统 ASR 的前端入口、会话状态机、Tauri Channel API、Rust Command、`Transcriber` 平台接缝、Android JNI 与 iOS `SFSpeechRecognizer` 实现，以及对应测试。
+- **清理平台声明与依赖**：移除 Android `RECORD_AUDIO` 权限和 `RecognitionService` 查询、iOS 麦克风与语音识别用途声明、Android R8 JNI keep 规则，以及 `objc2-speech` / `objc2-avf-audio` 依赖。
+- **恢复移动编辑器工具栏**：移除语音按钮后恢复为单行标题与操作栏，撤销仅因语音入口加入而引入的两行布局。
+- **同步移除功能文档**：PRD、Roadmap 与 Architecture 中不再保留语音输入需求、架构与里程碑说明；历史 `v0.68.x` 更新日志作为既有 Release 记录保留。
+
+### 跨端影响
+
+- **Desktop Impact**：无变化，桌面端原本没有语音入口。
+- **Mobile Impact**：Android / iOS 编辑器不再请求麦克风或语音识别权限，不再创建语音 IPC 会话；其余移动编辑、同步与工具栏能力不变。
+
+### 验证
+
+- 全仓扫描确认运行时代码与当前功能文档不再引用语音输入；仅历史 Release 日志保留旧版本记录。
+- `pnpm build && pnpm test && pnpm lint` 通过（262 个测试文件通过，1 skipped；1660 passed，1 skipped）。
+- `cargo test --manifest-path src-tauri/Cargo.toml --locked` 通过（562 + 4 passed，7 ignored）。
+- `pnpm exec playwright test e2e/mobile-shell.spec.ts` 通过（7 passed）。
+- Android Release 构建确认 `versionName=0.69.0`、`versionCode=69000`，Manifest 不再含 `RECORD_AUDIO` 或 `RecognitionService` 查询。
+
 ## v0.68.3 — 2026-11-28（修复：移动语音入口布局与服务不可用反馈）
 
 ### 修复
